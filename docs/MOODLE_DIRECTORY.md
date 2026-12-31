@@ -10,43 +10,22 @@ Case study question type for Moodle quizzes: show a patient chart, contract, lab
 
 ## Description
 
-Question 4 of the exam says "see the table in question 1". The history of the patient, the laboratory values and the X-ray are all up there, in one long text. Moodle has a description for material that belongs to several questions, but that is one long text too, and everything in it is visible from the start.
+`Question type` `question/type/exhibit`
 
-Exhibit puts such material into tabs, and a tab can open later. It is a question type for the Moodle quiz without marks: it only shows things, and your normal questions come after it. Use multiple choice, essay, calculated, drag and drop, or whatever else you have.
+Case material for a quiz in tabs: a patient chart, a contract, a table, a PDF or a film. Your normal questions follow it. Exhibit is a Moodle question type without marks and one half of the Case Study suite; it works alone.
 
-**The patient, in four tabs**
+**Highlights**
 
-Choose the template "Patient case". It has tabs for chart, vital signs, laboratory and imaging. Type the history, paste the laboratory values from a spreadsheet, and mark the sodium of 121 as low. Drop the X-ray on the last tab.
+- **Tabs**: chart, laboratory, imaging, each in its place and not one long text
+- **Opens later**: show a tab only after a time or an answer; until then it stays on the server
+- **Quick to make**: start from a template, drop files, or paste a table from a spreadsheet
+- **Tools for students**: highlighter, notes, calculator, reference ranges and reading aloud
+- **Other values for everybody**: numbers can differ for each student
+- **Watermark**: name and time across the material, so that a photo can be traced
+- **Any question type**: multiple choice, essay, calculated and all others can follow
+- **With quizaccess_case**: the second plugin of the suite puts the material beside the questions. It is optional and needs qtype_exhibit
 
-Set this last tab to open once question 2 is answered. So students first decide which examination they want, and then see the picture. Until then the picture stays on the server, and nobody finds it in the source of the page. The title of the tab is visible, though. Call it "Imaging", not "Fracture".
-
-One more thing about this: a saved answer opens the tab, and the student can still change it. If that must not happen, the second plugin described below can close the page.
-
-**Not only for medicine**
-
-A law exam shows a contract as a PDF file. In accounting it is a balance sheet, in history two letters that contradict each other. For engineering, the load and the length can be different for each student. There are templates for contracts, data reports and technical cases as well.
-
-**Pens, notes and a calculator**
-
-They highlight in three colours, strike out what does not matter, and write notes. This works in texts, tables and PDF files, but not in pictures, and not in scanned pages. Everything is saved with the attempt. A calculator, a table of reference ranges and reading aloud are there if you allow them. Check the reference ranges against those of your own laboratory first.
-
-**Does the watermark stop photos?**
-
-No. It puts the name, the attempt, the network address and the time across the material, so you can see from whose screen a photo came. A student who knows browsers well can remove it. You can switch it off for one exhibit, a quiz or the whole site.
-
-**Side by side needs a second plugin**
-
-Exhibit works without any other plugin. The material then stands above the questions, and students scroll. If you want it beside them, also install the quiz rule quizaccess_case, Case Study Workspace. It adds time limits for single pages and shows afterwards what was read. It is optional but I recommend it for longer cases. Exhibit comes first, because the other one needs it.
-
-**On your site**
-
-Install the ZIP, open a quiz and add a new question of the type Exhibit. Put the questions of the case on the same page. An exhibit has up to 12 tabs. Whoever may write questions can make one. Under Site administration > Plugins > Question types > Exhibit there are three settings: watermark, late tabs and reference ranges.
-
-I have tried it in a course with 60 students, in Chrome and Firefox. Safari, real phones and tablets, and a person using a screen reader are still missing.
-
-**Where highlights and notes end up**
-
-They are stored with the answers of the quiz attempt, together with reading times. Moodle exports and deletes them along with it. The plugin loads nothing from other servers; even the PDF viewer is included.
+*Limits: The watermark does not prevent photos. Pictures and scanned pages cannot be highlighted. Not yet tried in Safari or on real phones and tablets.*
 
 ## Pictures
 
