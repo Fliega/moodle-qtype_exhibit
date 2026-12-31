@@ -343,6 +343,8 @@ class qtype_exhibit extends question_type {
         }
         $qo = $format->import_headers($data);
         $qo->qtype = 'exhibit';
+        // The format counts every question as one. An exhibit has no number.
+        $qo->length = 0;
         foreach (self::SWITCHES as $name => $default) {
             $qo->$name = (int) $format->getpath($data, ['#', $name, 0, '#'], $default);
         }

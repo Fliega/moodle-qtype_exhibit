@@ -477,7 +477,8 @@
     z-index: 20;
     top: 3.5rem;
     right: 0.75rem;
-    width: min(20rem, calc(100% - 1.5rem));
+    width: 20rem;
+    max-width: calc(100% - 1.5rem);
     border: 1px solid var(--bs-border-color, #dee2e6);
     border-radius: 0.5rem;
     background: var(--bs-body-bg, canvas);

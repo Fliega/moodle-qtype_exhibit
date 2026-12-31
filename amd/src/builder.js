@@ -89,7 +89,7 @@ class Builder {
             left: () => this.move(this.current, this.current - 1),
             right: () => this.move(this.current, this.current + 1),
             duplicate: () => this.duplicate(),
-            delete: () => this.remove(),
+            'delete': () => this.remove(),
             look: () => this.look(!this.looking),
             choosefile: () => this.choose(),
         };
