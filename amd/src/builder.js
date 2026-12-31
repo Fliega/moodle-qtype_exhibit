@@ -128,7 +128,8 @@ class Builder {
             this.strip();
             this.keep();
         });
-        ['unlock', 'unlockvalue', 'hint'].forEach((name) => this.parts[name].addEventListener('input', () => this.lock(name)));
+        ['unlockvalue', 'hint'].forEach((name) => this.parts[name].addEventListener('input', () => this.lock(name)));
+        this.parts.unlock.addEventListener('change', () => this.lock('unlock'));
         // The text of the editor is read at the last moment, whatever editor it is.
         this.form.addEventListener('submit', () => this.read(), true);
         this.form.addEventListener('click', (event) => {
