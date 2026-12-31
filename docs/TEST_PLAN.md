@@ -39,10 +39,18 @@ In "Mrs Adeyemi, 71" the laboratory opens after some time and the imaging once q
 
 ## Automatic tests
 
+| Kind | Command | Covers |
+| --- | --- | --- |
+| Unit | `vendor/bin/phpunit --testsuite qtype_exhibit_testsuite` | saving, late tabs, files, rights, backup, import and export, personal data |
+| Browser | `php admin/tool/behat/cli/run.php --tags=@qtype_exhibit` | journeys of teachers and learners, accessibility |
+| JavaScript | `node --test 'tests/js/*.test.mjs'` | builder, tables, tabs that open later, marks, notes, calculator, reading times, each with a server that fails |
+
+The first two run from the Moodle root, the third in the folder of the plugin. It needs Node 22.15 or newer and no Moodle site. One
+test alone:
+
 ```bash
-vendor/bin/phpunit --testsuite qtype_exhibit_testsuite
 vendor/bin/phpunit --testsuite qtype_exhibit_testsuite --filter test_locked
-php admin/tool/behat/cli/run.php --tags=@qtype_exhibit
+node --test tests/js/late_tabs.test.mjs
 ```
 
 All tests pass without skipped tests. On Moodle 5.x, PHPUnit reports deprecations about annotations in comments. Moodle 4.5
@@ -78,6 +86,14 @@ still needs these annotations. Style checks run with `moodle-plugin-ci`, as in `
 - [ ] TP-28 Export the category as Moodle XML and import it into another course. Files, tabs and settings are the same.
       *Automatic: questiontype_test*
 - [ ] TP-29 Copy a tab, change the copy: the first tab does not change.
+- [ ] TP-30 Name a tab `Na<135 & p<0.05`. Editor, quiz, review and reading report show all of it. *Automatic: questiontype_test,
+      builder.feature*
+- [ ] TP-31 Fill the last free tab, delete one tab, add another, choose *Undo*. The limit is named, and no tab is lost on saving.
+      *Automatic: builder.test.mjs*
+- [ ] TP-32 Drop a large picture on a tab with pictures and write the caption while it is sent. The caption stays.
+      *Automatic: builder.test.mjs*
+- [ ] TP-33 End the session in a second window, then choose *Learner view*. A message says so, the text in the editor stays, and
+      nothing opens the login page. *Automatic: builder.test.mjs*
 
 ## Learners
 
@@ -89,6 +105,10 @@ still needs these annotations. Style checks run with `moodle-plugin-ci`, as in `
 - [ ] TP-45 Reference ranges opens in a window that can be moved and closed with Escape.
 - [ ] TP-46 Only the keyboard: tabs with the arrow keys, tools with Tab and Return.
 - [ ] TP-47 Limit copying to the notes. Ctrl+C in the exhibit shows a message, and the clipboard is unchanged.
+- [ ] TP-48 Fill the notes up to their limit and copy a passage to them. A message says that it does not fit; nothing is cut.
+      *Automatic: reading.test.mjs*
+- [ ] TP-49 Open the attempt in two windows, write a note in one and mark a passage in the other. The window saved last counts for its
+      own fields. *Automatic: attempt_test*
 
 ## Tabs that open later
 
@@ -102,6 +122,10 @@ still needs these annotations. Style checks run with `moodle-plugin-ci`, as in `
 - [ ] TP-65 Disconnect the network when the tab opens. A message with *Try again* appears; after connecting, the button works.
 - [ ] TP-66 *Send with the page*: the tab opens without a connection.
 - [ ] TP-67 Preview in the question bank: a tab that waits for another question is open.
+- [ ] TP-68 End the session in a second window and wait until a tab opens. The page stays with everything that was written, and a
+      message says what to do. *Automatic: attempt.feature*
+- [ ] TP-69 Block the network, wait for the tab, connect, click *Try again* twice quickly. The tab opens once, with its marks.
+      *Automatic: late_tabs.test.mjs*
 
 ## Watermark
 
@@ -116,6 +140,11 @@ still needs these annotations. Style checks run with `moodle-plugin-ci`, as in `
 - [ ] TP-80 Switch the quiz rule off. *Reports > System status* shows a warning, and the exhibit appears above the questions.
 - [ ] TP-81 A teacher without the right to add questions cannot use the preview service of the editor.
 - [ ] TP-82 Data request for a learner: notes and marks are in the attempt.
+- [ ] TP-83 As teacher, open the running attempt of a learner. Pictures and PDF files of its tabs are to see.
+      *Automatic: attempt_test*
+- [ ] TP-84 Open the address of a picture without login, as a learner without an attempt, and with the number of another quiz: not
+      found or login. *Automatic: attempt_test*
+- [ ] TP-85 Take the learner out of the course during the attempt. A late tab does not open any more. *Automatic: attempt_test*
 
 ## Appearance
 

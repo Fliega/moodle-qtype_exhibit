@@ -76,6 +76,12 @@ class reveal {
      * @return bool
      */
     public static function readable(question_attempt $qa): bool {
+        global $DB, $USER;
+        // Pages close for the learner. A teacher who looks at a running attempt has passed the checks of the quiz review.
+        $owner = $DB->get_field('quiz_attempts', 'userid', ['uniqueid' => $qa->get_usage_id()]);
+        if ($owner && (int) $owner !== (int) $USER->id) {
+            return true;
+        }
         if (!self::in_sequence((int) $qa->get_usage_id(), (int) $qa->get_slot())) {
             return false;
         }

@@ -185,9 +185,7 @@ export class Highlighter {
         this.options = options;
         this.marks = parse(options.value, []);
         this.refresh(root);
-        if (!options.readonly) {
-            this.build();
-        }
+        this.ready = options.readonly ? Promise.resolve() : this.build();
     }
 
     /**
@@ -319,7 +317,9 @@ export class Highlighter {
     }
 
     /** Moves the focus into the menu, or explains how to select. Called by the button in the toolbar. */
-    enter() {
+    async enter() {
+        // The button can be pressed before the texts of the menu have arrived.
+        await this.ready;
         this.follow();
         if (this.menu.hidden) {
             this.options.say(this.texts.none, true);

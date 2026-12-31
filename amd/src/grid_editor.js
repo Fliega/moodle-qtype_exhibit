@@ -95,12 +95,19 @@ export default class Grid {
         this.start();
     }
 
+    /** The author has gone on to another tab, whose content now stands in the same box. */
+    close() {
+        this.closed = true;
+    }
+
     /** Loads the texts. */
     async start() {
         const keys = ['cell', 'addrow', 'addcolumn', 'deleterow', 'deletecolumn', 'markhigh', 'marklow', 'gridhint', 'headcell'];
         const texts = await getStrings(keys.map((key) => ({key, component: 'qtype_exhibit', param: {row: '%r', column: '%c'}})));
         this.texts = Object.fromEntries(keys.map((key, index) => [key, texts[index]]));
-        this.draw();
+        if (!this.closed) {
+            this.draw();
+        }
     }
 
     /** Tells the builder about a change. */
@@ -283,6 +290,9 @@ export default class Grid {
      */
     insert(text) {
         const input = this.box.querySelector(`[data-cell="${this.place.row}-${this.place.column}"]`);
+        if (!input) {
+            return;
+        }
         input.setRangeText(text, input.selectionStart, input.selectionEnd, 'end');
         input.dispatchEvent(new Event('input'));
         input.focus();

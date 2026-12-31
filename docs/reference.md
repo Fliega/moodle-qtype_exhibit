@@ -35,7 +35,7 @@
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | PostgreSQL, MariaDB and MySQL 8.4 (tested) |
-| Release | 1.0.1 (stable) |
+| Release | 1.0.2 (stable) |
 | Dependencies | None. The quiz rule `quizaccess_case` is recommended |
 
 ## Usage

@@ -28,6 +28,7 @@ use qtype_exhibit\local\reveal;
 use qtype_exhibit\output\fragment;
 use question_attempt;
 use question_engine;
+use question_usage_by_activity;
 
 /**
  * Hands out the content of a tab that was closed when the page was opened.
@@ -110,7 +111,7 @@ class open_tab extends external_api {
                     throw new moodle_exception('error_noattempt', 'qtype_exhibit');
                 }
             }
-            return $attempt->get_question_attempt($slot);
+            return self::exhibit($attempt->get_question_usage(), $slot);
         }
         // Previews from the question bank belong to the context of the person who started them.
         $context = $usage ? context::instance_by_id($usage->contextid) : null;
@@ -118,7 +119,21 @@ class open_tab extends external_api {
             throw new moodle_exception('error_noattempt', 'qtype_exhibit');
         }
         self::validate_context($context);
-        return question_engine::load_questions_usage_by_activity($usageid)->get_question_attempt($slot);
+        return self::exhibit(question_engine::load_questions_usage_by_activity($usageid), $slot);
+    }
+
+    /**
+     * Question of a slot. The question engine answers a wrong number with a message for programmers.
+     *
+     * @param question_usage_by_activity $usage
+     * @param int $slot
+     * @return question_attempt
+     */
+    private static function exhibit(question_usage_by_activity $usage, int $slot): question_attempt {
+        if (!in_array($slot, $usage->get_slots())) {
+            throw new moodle_exception('error_notab', 'qtype_exhibit');
+        }
+        return $usage->get_question_attempt($slot);
     }
 
     /**

@@ -35,7 +35,7 @@ import Templates from 'core/templates';
 import {show} from 'qtype_exhibit/exhibit_tabs';
 import Grid from 'qtype_exhibit/grid_editor';
 import {upload} from 'qtype_exhibit/uploader';
-import {button, clamp, make, parse} from 'qtype_exhibit/util';
+import {button, clamp, isLoggedOut, make, parse} from 'qtype_exhibit/util';
 import * as Variables from 'qtype_exhibit/variable_editor';
 
 /** @type {String} Field id of the one text editor. */
@@ -69,7 +69,7 @@ class Builder {
     async start() {
         const keys = ['type_html', 'type_pdf', 'type_datagrid', 'type_media', 'untitled', 'deleted', 'undo', 'choosefile',
             'replacefile', 'nopdf', 'nomedia', 'removefile', 'minutes', 'questionsafter', 'uploading', 'toomanytabs',
-            'editview', 'learnerview', 'wrongfile', 'caption', 'insertvariable'];
+            'editview', 'learnerview', 'wrongfile', 'caption', 'insertvariable', 'previewfailed', 'sessionended'];
         const texts = await getStrings(keys.map((key) => ({key, component: 'qtype_exhibit'})));
         this.texts = Object.fromEntries(keys.map((key, index) => [key, texts[index]]));
         this.variables = await Variables.init(this.form, () => {
@@ -247,6 +247,10 @@ class Builder {
         this.keep();
         const back = button('btn btn-link btn-sm', '', this.texts.undo);
         back.addEventListener('click', () => {
+            if (this.tabs.length >= this.config.maxtabs) {
+                this.message(this.texts.toomanytabs);
+                return;
+            }
             this.read();
             this.tabs.splice(place, 0, tab);
             this.current = -1;
@@ -397,6 +401,7 @@ class Builder {
     pane() {
         const tab = this.tabs[this.current];
         const {pane} = this.parts;
+        this.grid?.close();
         this.grid = null;
         pane.replaceChildren();
         this.editorbox.hidden = tab.contenttype === 'datagrid' || tab.contenttype === 'pdf';
@@ -512,6 +517,8 @@ class Builder {
             this.add({contenttype: type, title, files: [name]});
             return;
         }
+        // The author can have gone on writing during the upload.
+        this.read();
         target.files = pdf ? [name] : [...target.files, name];
         target.title = target.title || title;
         this.current = -1;
@@ -621,15 +628,18 @@ class Builder {
         this.read();
         this.editorbox.hidden = true;
         const pending = new Pending('qtype_exhibit/look');
+        // Only the last request counts: an earlier answer can arrive later, and belongs to another tab.
+        const number = this.looks = (this.looks || 0) + 1;
+        const wanted = () => this.looking && number === this.looks;
         try {
             const [request] = Ajax.call([{methodname: 'qtype_exhibit_preview_tab', args: {
                 contextid: this.config.context,
                 draftid: Number(this.draft),
                 tab: JSON.stringify(this.tabs[this.current]),
                 variables: this.form.elements.variables.value,
-            }}]);
+            }}], true, true, true, 30000);
             const answer = await Promise.resolve(request);
-            if (this.looking) {
+            if (wanted()) {
                 const box = make('div', 'qexh-scroll');
                 box.dataset.region = 'scroll';
                 this.parts.look.replaceChildren(box);
@@ -637,7 +647,9 @@ class Builder {
                 await show(box);
             }
         } catch (error) {
-            this.message(error.message);
+            if (wanted()) {
+                this.message(this.texts[isLoggedOut(error) ? 'sessionended' : 'previewfailed']);
+            }
         }
         pending.resolve();
     }

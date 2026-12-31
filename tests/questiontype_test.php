@@ -141,4 +141,121 @@ final class questiontype_test extends advanced_testcase {
         $this->assertSame(1, $tab->unlockvalue);
         $this->assertStringNotContainsString('/', implode('', json_decode($tab->files)));
     }
+
+    /**
+     * Titles as authors write them, and what is kept.
+     *
+     * @return array
+     */
+    public static function title_provider(): array {
+        return [
+            'values with a sign' => ['Na<135 & p<0.05', 'Na<135 & p<0.05'],
+            'a sign at the end' => ['pH <', 'pH <'],
+            'real tags' => ['Lab <b>values</b><br>', 'Lab values'],
+            'a tag with code' => ['X-ray<script src="https://example.com/x.js"></script>', 'X-ray'],
+            'a comment' => ['Labs<!-- old -->', 'Labs'],
+            'entities stay as they are typed' => ['A &amp; B', 'A &amp; B'],
+            'spaces and lines' => ["  Day 1:\n\tward  round ", 'Day 1: ward round'],
+            'only tags' => ['<i></i>', 'Tab 3'],
+        ];
+    }
+
+    /**
+     * A title keeps signs such as "smaller than", and loses tags.
+     *
+     * @dataProvider title_provider
+     * @param string $typed
+     * @param string $kept
+     */
+    public function test_titles(string $typed, string $kept): void {
+        $tab = \qtype_exhibit\local\tabs::clean(['title' => $typed], 2);
+        $this->assertSame($kept, $tab->title);
+        $this->assertSame($kept, \qtype_exhibit\local\tabs::title($tab, \context_system::instance()));
+    }
+
+    /**
+     * A title of any length fits into its column, also with letters of several bytes.
+     */
+    public function test_long_title(): void {
+        $tab = \qtype_exhibit\local\tabs::clean(['title' => str_repeat("\u{00fc}", 400)], 0);
+        $this->assertSame(str_repeat("\u{00fc}", 255), $tab->title);
+    }
+
+    /**
+     * An exhibit that goes through a file into another course has the same tabs, and its files are stored there.
+     */
+    public function test_import_into_another_course(): void {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/question/format/xml/format.php');
+        $data = $this->exhibit();
+        $DB->set_field('qtype_exhibit_tabs', 'title', 'Na<135 & "p<0.05"', ['questionid' => $data->id, 'tabkey' => 'labs']);
+        question_bank::notify_question_edited($data->id);
+        $data = question_bank::load_question_data($data->id);
+        $file = make_request_directory() . '/exhibit.xml';
+        file_put_contents($file, '<?xml version="1.0" encoding="UTF-8"?><quiz>' .
+            (new qformat_xml())->writequestion($data) . '</quiz>');
+        $course = $this->getDataGenerator()->create_course();
+        $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $course->id]);
+        $context = context_module::instance($quiz->cmid);
+        $category = $this->getDataGenerator()->get_plugin_generator('core_question')
+            ->create_question_category(['contextid' => $context->id]);
+        $format = new qformat_xml();
+        $format->setCategory($category);
+        $format->setCourse($course);
+        $format->setContexts([$context]);
+        $format->setFilename($file);
+        $format->setRealfilename('exhibit.xml');
+        $format->setStoponerror(true);
+        $format->displayprogress = false;
+        ob_start();
+        $done = $format->importprocess();
+        ob_end_clean();
+        $this->assertTrue($done);
+        $id = $DB->get_field('question', 'MAX(id)', ['qtype' => 'exhibit']);
+        $this->assertNotEquals($data->id, $id);
+        $copy = question_bank::load_question_data($id);
+        $strip = static fn(array $tabs): array => array_map(
+            static fn($tab): array => array_diff_key((array) $tab, ['id' => 1, 'questionid' => 1]),
+            $tabs
+        );
+        $this->assertEquals($strip($data->options->tabs), $strip($copy->options->tabs));
+        $this->assertSame('Na<135 & "p<0.05"', $copy->options->tabs[1]->title);
+        $stored = get_file_storage()->get_area_files($context->id, 'qtype_exhibit', 'files', $id, 'id', false);
+        $this->assertSame(['x ray.png'], array_values(array_map(static fn($one): string => $one->get_filename(), $stored)));
+        $this->assertSame(base64_decode(self::PNG), reset($stored)->get_content());
+    }
+
+    /**
+     * A file that no tab shows any more does not stay behind with the question.
+     */
+    public function test_unused_file_is_removed(): void {
+        global $USER;
+        $data = $this->exhibit();
+        $draft = file_get_unused_draft_itemid();
+        foreach (['kept.png', 'inside.png', 'left.png'] as $name) {
+            get_file_storage()->create_file_from_string([
+                'contextid' => \context_user::instance($USER->id)->id,
+                'component' => 'user',
+                'filearea' => 'draft',
+                'itemid' => $draft,
+                'filepath' => '/',
+                'filename' => $name,
+            ], base64_decode(self::PNG));
+        }
+        $address = \moodle_url::make_draftfile_url($draft, '/', 'inside.png')->out(false);
+        $question = $this->getDataGenerator()->get_plugin_generator('core_question')->create_question('exhibit', 'case', [
+            'category' => $data->category,
+            'files' => $draft,
+            'tabsdata' => json_encode([
+                ['tabkey' => 'media', 'title' => 'Picture', 'contenttype' => 'media', 'files' => ['kept.png']],
+                ['tabkey' => 'text', 'title' => 'Text', 'content' => '<p><img src="' . $address . '" alt="Scan"></p>'],
+            ]),
+        ]);
+        $files = get_file_storage()->get_area_files($data->contextid, 'qtype_exhibit', 'files', $question->id, 'filename', false);
+        $names = array_map(static fn($one): string => $one->get_filename(), $files);
+        sort($names);
+        $this->assertSame(['inside.png', 'kept.png'], $names);
+        $tabs = question_bank::load_question_data($question->id)->options->tabs;
+        $this->assertStringContainsString('@@PLUGINFILE@@/inside.png', $tabs[1]->content);
+    }
 }

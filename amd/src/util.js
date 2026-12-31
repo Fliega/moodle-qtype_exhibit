@@ -91,3 +91,11 @@ export const parse = (text, fallback) => {
         return fallback;
     }
 };
+
+/**
+ * Whether a web service was refused because the person is no longer logged in.
+ *
+ * @param {Object|String} error
+ * @returns {Boolean}
+ */
+export const isLoggedOut = (error) => ['servicerequireslogin', 'invalidsesskey', 'requireloginerror'].includes(error?.errorcode);
