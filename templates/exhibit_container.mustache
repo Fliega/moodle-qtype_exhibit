@@ -1,0 +1,126 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_exhibit/exhibit_container
+
+    An exhibit with its tabs, tools, notes and the fields that keep the work of the learner. The fields are hidden text fields:
+    Boost builds a selector from the value of every changed input of the type "hidden" and stops at a quotation mark.
+
+    Example context (json):
+    {
+        "id": "qexh-1-1",
+        "readonly": false,
+        "hastabs": true,
+        "single": false,
+        "tabs": [
+            {"id": "qexh-1-1", "key": "tabc1", "title": "Patient chart", "icon": "fa-file-lines", "active": true, "html": "<p>Text</p>"},
+            {"id": "qexh-1-1", "key": "tabc2", "title": "Lab results", "icon": "fa-table", "locked": true, "answer": true, "locktext": "Opens after question 2"}
+        ],
+        "highlighter": true,
+        "scratchpad": true,
+        "maxnotes": 20000,
+        "notesname": "q1:1_scratchpad",
+        "watermark": {"id": "qexh-1-1", "person": "Ann Lee | 5", "trace": "Attempt 7 | 192.0.2.1 | 2026-12-31 10:00 UTC"},
+        "fields": [{"field": "seen", "name": "q1:1_seen", "value": "1"}],
+        "calculator": true,
+        "ranges": {"head": ["Test", "Range"], "rows": [["Sodium", "135-145"]]},
+        "tts": true
+    }
+}}
+<div class="qexh" id="{{id}}" data-region="qexh">
+    {{#fields}}<input type="text" hidden autocomplete="off" data-field="{{field}}"{{#name}} name="{{name}}"{{/name}} value="{{value}}">
+    {{/fields}}
+    <div class="qexh-bar">
+        <div class="qexh-tabs{{#single}} qexh-tabs-single{{/single}}" role="tablist" aria-label="{{#str}}tabs, qtype_exhibit{{/str}}">
+            {{#tabs}}
+            <button type="button" class="qexh-tab{{#active}} qexh-tab-active{{/active}}" role="tab" id="{{id}}-t-{{key}}"
+                aria-controls="{{id}}-p-{{key}}" aria-selected="{{#active}}true{{/active}}{{^active}}false{{/active}}"
+                {{^active}}tabindex="-1"{{/active}} data-tab="{{key}}">
+                <i class="fa {{#locked}}fa-lock{{/locked}}{{^locked}}{{icon}}{{/locked}}" data-icon="{{icon}}" aria-hidden="true"></i>
+                <span class="qexh-tab-title">{{title}}</span>
+                {{#locked}}<span class="visually-hidden" data-region="chip">{{locktext}}</span>{{/locked}}
+            </button>
+            {{/tabs}}
+        </div>
+        <div class="qexh-tools" role="toolbar" aria-label="{{#str}}tools, qtype_exhibit{{/str}}">
+            {{^readonly}}{{#highlighter}}
+            <button type="button" class="qexh-tool" data-action="mark" disabled>
+                <i class="fa fa-highlighter" aria-hidden="true"></i><span>{{#str}}highlight, qtype_exhibit{{/str}}</span>
+            </button>
+            {{/highlighter}}{{/readonly}}
+            {{#calculator}}
+            <button type="button" class="qexh-tool" data-action="calculator" disabled>
+                <i class="fa fa-calculator" aria-hidden="true"></i><span>{{#str}}calculator, qtype_exhibit{{/str}}</span>
+            </button>
+            {{/calculator}}
+            {{#ranges}}
+            <button type="button" class="qexh-tool" data-action="ranges" disabled>
+                <i class="fa fa-flask" aria-hidden="true"></i><span>{{#str}}ranges, qtype_exhibit{{/str}}</span>
+            </button>
+            {{/ranges}}
+            {{#tts}}
+            <button type="button" class="qexh-tool" data-action="tts" aria-pressed="false" disabled>
+                <i class="fa fa-volume-high" aria-hidden="true"></i><span>{{#str}}readaloud, qtype_exhibit{{/str}}</span>
+            </button>
+            {{/tts}}
+            {{#scratchpad}}
+            <button type="button" class="qexh-tool" data-action="notes" aria-expanded="false" aria-controls="{{id}}-notes" disabled>
+                <i class="fa fa-pen-to-square" aria-hidden="true"></i><span>{{#str}}notes, qtype_exhibit{{/str}}</span>
+            </button>
+            {{/scratchpad}}
+        </div>
+    </div>
+    <div class="qexh-view">
+        <div class="qexh-scroll" data-region="scroll" tabindex="0" role="region" aria-label="{{#str}}material, qtype_exhibit{{/str}}">
+            {{#tabs}}
+            <div class="qexh-panel" role="tabpanel" id="{{id}}-p-{{key}}" aria-labelledby="{{id}}-t-{{key}}"
+                data-panel="{{key}}"{{^active}} hidden{{/active}}{{#locked}} data-locked="1" data-wait="{{wait}}"{{/locked}}>
+                {{#locked}}
+                <div class="qexh-locked" data-region="locked">
+                    <i class="fa fa-lock" aria-hidden="true"></i>
+                    <p>{{locktext}}</p>
+                    <p class="qexh-countdown" data-region="countdown" hidden></p>
+                    {{#answer}}
+                    <button type="button" class="btn btn-primary" data-action="unlock" hidden>{{#str}}saveandopen, qtype_exhibit{{/str}}</button>
+                    {{/answer}}
+                </div>
+                {{/locked}}
+                <div class="qexh-content" data-region="content"{{#locked}} hidden{{/locked}}>{{{html}}}</div>
+            </div>
+            {{/tabs}}
+            {{^hastabs}}<p class="qexh-locked">{{#str}}notabs, qtype_exhibit{{/str}}</p>{{/hastabs}}
+        </div>
+        {{#watermark}}{{> qtype_exhibit/forensic_watermark }}{{/watermark}}
+    </div>
+    {{#scratchpad}}{{> qtype_exhibit/scratchpad_widget }}{{/scratchpad}}
+    {{#calculator}}{{> qtype_exhibit/calculator }}{{/calculator}}
+    {{#ranges}}
+    <div class="qexh-window" data-window="ranges" role="dialog" aria-label="{{#str}}ranges, qtype_exhibit{{/str}}" hidden>
+        <div class="qexh-window-head">
+            <span>{{#str}}ranges, qtype_exhibit{{/str}}</span>
+            <button type="button" class="qexh-close" data-action="close" aria-label="{{#str}}close, qtype_exhibit{{/str}}"><i class="fa fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        <div class="qexh-window-body">
+            <table class="qexh-ranges">
+                <thead><tr>{{#head}}<th scope="col">{{.}}</th>{{/head}}</tr></thead>
+                <tbody>{{#rows}}<tr>{{#.}}<td>{{.}}</td>{{/.}}</tr>{{/rows}}</tbody>
+            </table>
+        </div>
+    </div>
+    {{/ranges}}
+    <div class="visually-hidden" role="status" data-region="status"></div>
+</div>

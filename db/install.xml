@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="question/type/exhibit/db" VERSION="20261231" COMMENT="Tables of the exhibit question type"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="qtype_exhibit_options" COMMENT="Settings of an exhibit">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="questionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="watermark" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Name of the reader over the exhibit"/>
+        <FIELD NAME="scratchpad" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Notes"/>
+        <FIELD NAME="highlighter" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Highlights and strikethrough"/>
+        <FIELD NAME="clipboardfence" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Copied text goes to the notes only"/>
+        <FIELD NAME="delivery" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="secure" SEQUENCE="false" COMMENT="secure: locked tabs are not in the page; offline: they are"/>
+        <FIELD NAME="microtools" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="calculator,ranges,tts"/>
+        <FIELD NAME="variables" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON list of variables"/>
+        <FIELD NAME="variants" TYPE="int" LENGTH="5" NOTNULL="true" DEFAULT="20" SEQUENCE="false" COMMENT="Number of variants when there are variables"/>
+        <FIELD NAME="variantgroup" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Questions with the same group get the same variant"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="questionid" TYPE="foreign-unique" FIELDS="questionid" REFTABLE="question" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="qtype_exhibit_tabs" COMMENT="Tabs of an exhibit">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="questionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="tabkey" TYPE="char" LENGTH="12" NOTNULL="true" SEQUENCE="false" COMMENT="Stays the same in later versions of the question"/>
+        <FIELD NAME="sortorder" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="title" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="contenttype" TYPE="char" LENGTH="32" NOTNULL="true" DEFAULT="html" SEQUENCE="false" COMMENT="html, pdf, datagrid or media"/>
+        <FIELD NAME="content" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Text, table or caption"/>
+        <FIELD NAME="contentformat" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="files" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON list of file names for pdf and media"/>
+        <FIELD NAME="unlocktype" TYPE="char" LENGTH="32" NOTNULL="true" DEFAULT="immediate" SEQUENCE="false" COMMENT="immediate, timer or answered"/>
+        <FIELD NAME="unlockvalue" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Seconds, or number of places after the exhibit"/>
+        <FIELD NAME="unlockhint" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Tells learners when the tab opens"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="questionid" TYPE="foreign" FIELDS="questionid" REFTABLE="question" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+  </TABLES>
+</XMLDB>

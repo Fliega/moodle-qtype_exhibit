@@ -1,0 +1,35 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_exhibit/tab_pdf
+
+    Box for a PDF file. The script draws the pages.
+
+    Example context (json):
+    {"url": "https://example.com/pluginfile.php/1/contract.pdf", "key": "tabc1", "base": "https://example.com/question/type/exhibit/thirdparty/pdfjs/"}
+}}
+{{#url}}
+<div class="qexh-pdf" data-region="pdf" data-url="{{url}}" data-key="{{key}}" data-base="{{base}}">
+    <div class="qexh-pdf-bar">
+        <span data-region="pdfpage">{{#str}}loadingpdf, qtype_exhibit{{/str}}</span>
+        <button type="button" class="qexh-tool" data-action="zoomout" aria-label="{{#str}}zoomout, qtype_exhibit{{/str}}" disabled><i class="fa fa-magnifying-glass-minus" aria-hidden="true"></i></button>
+        <button type="button" class="qexh-tool" data-action="zoomin" aria-label="{{#str}}zoomin, qtype_exhibit{{/str}}" disabled><i class="fa fa-magnifying-glass-plus" aria-hidden="true"></i></button>
+    </div>
+    <div class="qexh-pdf-pages" data-region="pdfpages"></div>
+</div>
+{{/url}}
+{{^url}}<p class="qexh-locked">{{#str}}nofile, qtype_exhibit{{/str}}</p>{{/url}}

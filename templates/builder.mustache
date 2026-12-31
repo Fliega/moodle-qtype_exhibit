@@ -1,0 +1,92 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_exhibit/builder
+
+    Editor of an exhibit. The script fills it from the hidden field with the tabs.
+
+    Example context (json):
+    {
+        "config": "{}",
+        "banner": "The quiz rule is missing.",
+        "starters": [{"key": "clinical", "icon": "fa-stethoscope", "name": "Patient case", "about": "Chart, vital signs, lab, imaging"}],
+        "types": [{"type": "html", "icon": "fa-file-lines", "name": "Text"}]
+    }
+}}
+<div class="qexh-builder" data-region="qexh-builder" data-config="{{config}}">
+    {{#banner}}<div class="alert alert-warning" role="alert">{{banner}}</div>{{/banner}}
+    <div class="qexh-start" data-region="start" hidden>
+        <h3 class="qexh-start-title">{{#str}}starttitle, qtype_exhibit{{/str}}</h3>
+        <div class="qexh-starters">
+            {{#starters}}
+            <button type="button" class="qexh-starter" data-starter="{{key}}">
+                <i class="fa {{icon}}" aria-hidden="true"></i>
+                <span class="qexh-starter-name">{{name}}</span>
+                <span class="qexh-starter-about">{{about}}</span>
+            </button>
+            {{/starters}}
+        </div>
+    </div>
+    <div class="qexh-drop" data-region="drop">
+        <i class="fa fa-cloud-arrow-up" aria-hidden="true"></i>
+        <span>{{#str}}drophere, qtype_exhibit{{/str}}</span>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="choosefile">{{#str}}choosefile, qtype_exhibit{{/str}}</button>
+        <input type="file" class="qexh-file" data-region="file" multiple tabindex="-1" aria-label="{{#str}}choosefile, qtype_exhibit{{/str}}">
+    </div>
+    <div class="qexh-canvas" data-region="canvas" hidden>
+        <div class="qexh-strip">
+            <div class="qexh-tabs" role="tablist" data-region="strip" aria-label="{{#str}}tabs, qtype_exhibit{{/str}}"></div>
+            <div class="qexh-add dropdown">
+                <button type="button" class="btn btn-sm btn-outline-primary" data-action="add" aria-expanded="false" aria-haspopup="true">
+                    <i class="fa fa-plus" aria-hidden="true"></i> {{#str}}addtab, qtype_exhibit{{/str}}
+                </button>
+                <div class="qexh-menu" data-region="addmenu" hidden>
+                    {{#types}}
+                    <button type="button" data-add="{{type}}"><i class="fa {{icon}}" aria-hidden="true"></i> {{name}}</button>
+                    {{/types}}
+                </div>
+            </div>
+        </div>
+        <div class="qexh-head">
+            <label class="visually-hidden" for="qexh-title">{{#str}}tabname, qtype_exhibit{{/str}}</label>
+            <input type="text" id="qexh-title" class="form-control" data-region="title" maxlength="255" placeholder="{{#str}}tabname, qtype_exhibit{{/str}}">
+            <div class="qexh-head-tools">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="left" title="{{#str}}moveleft, qtype_exhibit{{/str}}" aria-label="{{#str}}moveleft, qtype_exhibit{{/str}}"><i class="fa fa-arrow-left" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="right" title="{{#str}}moveright, qtype_exhibit{{/str}}" aria-label="{{#str}}moveright, qtype_exhibit{{/str}}"><i class="fa fa-arrow-right" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="duplicate" title="{{#str}}duplicatetab, qtype_exhibit{{/str}}" aria-label="{{#str}}duplicatetab, qtype_exhibit{{/str}}"><i class="fa fa-clone" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" title="{{#str}}deletetab, qtype_exhibit{{/str}}" aria-label="{{#str}}deletetab, qtype_exhibit{{/str}}"><i class="fa fa-trash" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-primary" data-action="look" aria-pressed="false"><i class="fa fa-eye" aria-hidden="true"></i> {{#str}}learnerview, qtype_exhibit{{/str}}</button>
+            </div>
+        </div>
+        <div class="qexh-undo" data-region="undo" role="status" hidden></div>
+        <div class="qexh-open" data-region="open">
+            <i class="fa fa-lock-open" aria-hidden="true" data-region="openicon"></i>
+            <label for="qexh-unlock">{{#str}}tabopens, qtype_exhibit{{/str}}</label>
+            <select id="qexh-unlock" class="form-control form-select" data-region="unlock">
+                <option value="immediate">{{#str}}unlock_immediate, qtype_exhibit{{/str}}</option>
+                <option value="timer">{{#str}}unlock_timer, qtype_exhibit{{/str}}</option>
+                <option value="answered">{{#str}}unlock_answered, qtype_exhibit{{/str}}</option>
+            </select>
+            <input type="number" class="form-control" data-region="unlockvalue" min="1" aria-label="{{#str}}unlockvalue, qtype_exhibit{{/str}}" hidden>
+            <span data-region="unlockunit"></span>
+            <label class="qexh-hint" data-region="hintbox" hidden><input type="checkbox" data-region="hint"> {{#str}}unlockhint, qtype_exhibit{{/str}}</label>
+        </div>
+        <div class="qexh-pane" data-region="pane"></div>
+        <div class="qexh qexh-look" data-region="look" hidden></div>
+    </div>
+    <div class="qexh-message text-danger" data-region="message" role="alert"></div>
+</div>

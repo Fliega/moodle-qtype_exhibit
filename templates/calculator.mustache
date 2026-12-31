@@ -1,0 +1,36 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_exhibit/calculator
+
+    Scientific calculator. The keys are made by the script.
+
+    Example context (json):
+    {"id": "qexh-1-1"}
+}}
+<div class="qexh-window" data-window="calculator" role="dialog" aria-label="{{#str}}calculator, qtype_exhibit{{/str}}" hidden>
+    <div class="qexh-window-head">
+        <span>{{#str}}calculator, qtype_exhibit{{/str}}</span>
+        <button type="button" class="qexh-close" data-action="close" aria-label="{{#str}}close, qtype_exhibit{{/str}}"><i class="fa fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <div class="qexh-window-body">
+        <label class="visually-hidden" for="{{id}}-calc">{{#str}}calcinput, qtype_exhibit{{/str}}</label>
+        <input type="text" id="{{id}}-calc" class="qexh-calc-input" data-region="calcinput" autocomplete="off" spellcheck="false" maxlength="200">
+        <div class="qexh-calc-result" data-region="calcresult" role="status"></div>
+        <div class="qexh-calc-keys" data-region="calckeys"></div>
+    </div>
+</div>

@@ -1,0 +1,44 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_exhibit/tab_grid
+
+    Table of an exhibit.
+
+    Example context (json):
+    {
+        "title": "Lab results",
+        "head": ["Test", "Result"],
+        "rows": [{"anchor": "sodium", "cells": [{"text": "Sodium", "first": true}, {"text": "121", "low": true}]}]
+    }
+}}
+<div class="qexh-gridbox">
+    <table class="qexh-grid">
+        <caption class="visually-hidden">{{title}}</caption>
+        <thead><tr>{{#head}}<th scope="col">{{.}}</th>{{/head}}</tr></thead>
+        <tbody>
+            {{#rows}}
+            <tr data-qexh-anchor="{{anchor}}">
+                {{#cells}}
+                {{#first}}<th scope="row">{{text}}</th>{{/first}}
+                {{^first}}<td{{#high}} class="qexh-high"{{/high}}{{#low}} class="qexh-low"{{/low}}>{{text}}{{#high}} <span class="qexh-flag" data-qexh-atom="1">{{#str}}high, qtype_exhibit{{/str}}</span>{{/high}}{{#low}} <span class="qexh-flag" data-qexh-atom="1">{{#str}}low, qtype_exhibit{{/str}}</span>{{/low}}</td>{{/first}}
+                {{/cells}}
+            </tr>
+            {{/rows}}
+        </tbody>
+    </table>
+</div>
