@@ -2,6 +2,12 @@
 
 All changes that matter for users and developers. The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+### Changed
+
+- One unit test no longer depends on the random numbers of the page
+
 ## 1.0.1
 
 ### Changed
