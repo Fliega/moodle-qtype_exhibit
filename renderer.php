@@ -63,7 +63,7 @@ class qtype_exhibit_renderer extends qtype_renderer {
             'notes' => (string) $qa->get_last_qt_var('scratchpad'),
             'maxnotes' => config::MAX_NOTES,
             'notesname' => $readonly ? '' : $qa->get_qt_field_name('scratchpad'),
-            'watermark' => $question->watermark && watermark::needed($context)
+            'watermark' => $question->watermark && watermark::needed($context, (int) $qa->get_usage_id())
                 ? watermark::lines((int) $qa->get_usage_id()) + ['id' => $id] : false,
             'fields' => $this->fields($qa, $readonly),
             'calculator' => in_array('calculator', $question->microtools, true),

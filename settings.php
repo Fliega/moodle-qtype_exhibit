@@ -26,6 +26,12 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($ADMIN->fulltree) {
+    $settings->add(new admin_setting_configcheckbox(
+        'qtype_exhibit/watermark',
+        new lang_string('watermark', 'qtype_exhibit'),
+        new lang_string('watermark_desc', 'qtype_exhibit'),
+        1
+    ));
     $settings->add(new admin_setting_configselect(
         'qtype_exhibit/delivery',
         new lang_string('delivery', 'qtype_exhibit'),

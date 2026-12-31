@@ -29,6 +29,7 @@ use qtype_exhibit\local\starters;
 use qtype_exhibit\local\tabs;
 use qtype_exhibit\local\variables;
 use qtype_exhibit\output\tab_content;
+use qtype_exhibit\output\watermark;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -91,7 +92,8 @@ class qtype_exhibit_edit_form extends question_edit_form {
         }
         $mform->addGroup($tools, 'microtools', get_string('tools', 'qtype_exhibit'), ' ');
         foreach (['highlighter' => 1, 'scratchpad' => 1, 'watermark' => 1, 'clipboardfence' => 0] as $name => $default) {
-            $label = get_string("{$name}_label", 'qtype_exhibit');
+            $off = $name === 'watermark' && !watermark::allowed();
+            $label = get_string($off ? 'watermark_off' : "{$name}_label", 'qtype_exhibit');
             $mform->addElement('advcheckbox', $name, get_string($name, 'qtype_exhibit'), $label);
             $mform->setDefault($name, $this->get_default_value($name, $default));
         }

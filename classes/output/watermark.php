@@ -28,12 +28,28 @@ use context;
  */
 class watermark {
     /**
-     * Whether the signed-in person gets a watermark.
+     * Whether the site allows watermarks. Before the setting is saved for the first time they are on.
      *
-     * @param context $context
      * @return bool
      */
-    public static function needed(context $context): bool {
+    public static function allowed(): bool {
+        return get_config('qtype_exhibit', 'watermark') !== '0';
+    }
+
+    /**
+     * Whether the signed-in person gets a watermark. The site and the quiz can both turn it off, whatever the exhibit says.
+     *
+     * @param context $context
+     * @param int $usageid
+     * @return bool
+     */
+    public static function needed(context $context, int $usageid): bool {
+        if (!self::allowed()) {
+            return false;
+        }
+        if (class_exists('\quizaccess_case\local\settings_store') && !\quizaccess_case\local\settings_store::watermark($usageid)) {
+            return false;
+        }
         return has_capability('qtype/exhibit:viewwatermark', $context) &&
             !(get_capability_info('quizaccess/case:bypasswatermark') &&
                 has_capability('quizaccess/case:bypasswatermark', $context));
