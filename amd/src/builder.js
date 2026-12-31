@@ -343,8 +343,15 @@ class Builder {
         if (focus) {
             this.parts.strip.children[this.current]?.focus();
         }
-        this.root.querySelector('[data-action="left"]').disabled = this.current <= 0;
-        this.root.querySelector('[data-action="right"]').disabled = this.current >= this.tabs.length - 1;
+        const left = this.root.querySelector('[data-action="left"]');
+        const right = this.root.querySelector('[data-action="right"]');
+        const focused = document.activeElement;
+        left.disabled = this.current <= 0;
+        right.disabled = this.current >= this.tabs.length - 1;
+        if (focused?.disabled && (focused === left || focused === right)) {
+            // The tab has reached the end of the row. A disabled button would lose the focus.
+            (focused === left ? right : left).focus();
+        }
     }
 
     /**

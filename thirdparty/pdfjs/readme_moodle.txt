@@ -8,6 +8,6 @@ How to update
    legacy/build/pdf.worker.min.mjs -> pdf.worker.min.js
    cmaps, iccs, standard_fonts, wasm, LICENSE
 3. Set the new version in thirdpartylibs.xml and in this file.
-4. Run the browser tests. The colours and sizes of the text layer are in styles.css (.mhs-textlayer).
+4. Run the browser tests. The colours and sizes of the text layer are in styles.css (.qexh-textlayer).
 
 Nothing in the files was changed.

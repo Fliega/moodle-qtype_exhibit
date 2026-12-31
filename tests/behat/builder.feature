@@ -57,6 +57,16 @@ Feature: Build an exhibit
     When I press "Undo"
     Then "//*[@role='tab'][contains(., 'Labs')]" "xpath_element" should exist
 
+  @javascript
+  Scenario: The focus stays on the arrows when a tab reaches the end of the row
+    Given the following "questions" exist:
+      | questioncategory | qtype   | name       | template |
+      | Cases            | exhibit | Case A & B | case     |
+    And I am on the "Case A & B" "core_question > edit" page logged in as teacher1
+    And I click on "//*[@role='tab'][contains(., 'Labs')]" "xpath_element"
+    When I press "Move tab to the front"
+    Then the focused element is "Move tab to the back" "button"
+
   @javascript @accessibility
   Scenario: The builder can be used by everybody
     Given the following "questions" exist:
