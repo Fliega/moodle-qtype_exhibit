@@ -200,13 +200,18 @@ class qtype_exhibit_question extends question_definition implements question_aut
     }
 
     /**
-     * Saves a step only when something has changed.
+     * Saves a step only when something has changed. Data that is too large was not made by the exhibit and is not stored.
      *
      * @param array $prevresponse
      * @param array $newresponse
      * @return bool
      */
     public function is_same_response(array $prevresponse, array $newresponse) {
+        foreach (config::MAX_BYTES as $name => $limit) {
+            if (strlen((string) ($newresponse[$name] ?? '')) > $limit) {
+                return true;
+            }
+        }
         foreach (array_keys($this->get_expected_data()) as $name) {
             if ((string) ($prevresponse[$name] ?? '') !== (string) ($newresponse[$name] ?? '')) {
                 return false;

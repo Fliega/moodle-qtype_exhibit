@@ -31,6 +31,8 @@ class config {
     public const MAX_HIGHLIGHTS = 500;
     /** Longest notes in characters. */
     public const MAX_NOTES = 20000;
+    /** Largest size in bytes of what a browser sends for an exhibit. An exhibit never sends more by itself. */
+    public const MAX_BYTES = ['highlights' => 65536, 'scratchpad' => 4 * self::MAX_NOTES, 'unlocked' => 512, 'dwell' => 65536];
     /** Locked tabs reach the browser only when they open. */
     public const DELIVERY_SECURE = 'secure';
     /** Locked tabs are part of the page, so that they also open without a connection. */

@@ -284,4 +284,55 @@ final class attempt_test extends advanced_testcase {
         $this->expectException(\required_capability_exception::class);
         preview_tab::execute($context->id, 1, $tab);
     }
+
+    /**
+     * In a quiz with a fixed order nobody reads an exhibit again after going on, unless the quiz does so.
+     */
+    public function test_sequential_quiz(): void {
+        global $DB;
+        $attempt = $this->start();
+        $DB->set_field('quiz', 'navmethod', 'sequential', ['id' => $this->quiz->id]);
+        $this->assertTrue(open_tab::execute((int) $attempt->get_uniqueid(), 1, 'chart')['open']);
+        $DB->set_field('quiz_attempts', 'currentpage', 1, ['id' => $attempt->get_attemptid()]);
+        $this->expectException(\moodle_exception::class);
+        open_tab::execute((int) $attempt->get_uniqueid(), 1, 'chart');
+    }
+
+    /**
+     * An author can hide what opens a tab. Then nothing on the page or from the server tells the waiting time.
+     */
+    public function test_hidden_reason(): void {
+        $attempt = $this->start(['tabsdata' => json_encode([
+            ['tabkey' => 'open', 'title' => 'a', 'contenttype' => 'html', 'content' => '<p>Text</p>'],
+            ['tabkey' => 'late', 'title' => 'b', 'contenttype' => 'html', 'content' => '<p>Later</p>', 'unlocktype' => 'timer',
+                'unlockvalue' => 777, 'unlockhint' => 0],
+        ])]);
+        $html = $this->html($attempt);
+        $this->assertStringNotContainsString('777', $html);
+        $this->assertStringContainsString('data-quiet', $html);
+        $this->assertSame(30, open_tab::execute((int) $attempt->get_uniqueid(), 1, 'late')['wait']);
+    }
+
+    /**
+     * An attempt that builds on the last one starts with an answer, and that answer opens the tab.
+     */
+    public function test_answer_of_last_attempt(): void {
+        global $DB;
+        $attempt = $this->start();
+        $this->assertFalse(open_tab::execute((int) $attempt->get_uniqueid(), 1, 'secret')['open']);
+        $step = $attempt->get_question_attempt(2)->get_step(0)->get_id();
+        $DB->insert_record('question_attempt_step_data', ['attemptstepid' => $step, 'name' => 'answer', 'value' => '1']);
+        $this->assertTrue(open_tab::execute((int) $attempt->get_uniqueid(), 1, 'secret')['open']);
+    }
+
+    /**
+     * Data that is larger than an exhibit can make is not stored.
+     */
+    public function test_size_limits(): void {
+        $question = $this->start()->get_question_attempt(1)->get_question();
+        $this->assertFalse($question->is_same_response([], ['scratchpad' => str_repeat('x', 20000)]));
+        foreach (['scratchpad' => 80001, 'highlights' => 65537, 'dwell' => 65537, 'unlocked' => 513] as $name => $size) {
+            $this->assertTrue($question->is_same_response([], [$name => str_repeat('x', $size)]), $name);
+        }
+    }
 }

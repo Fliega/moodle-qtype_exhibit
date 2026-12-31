@@ -22,8 +22,9 @@ use core_privacy\local\request\user_preference_provider;
 use core_privacy\local\request\writer;
 
 /**
- * Privacy information. Highlights and notes are part of the question attempt; the activity that owns the attempt exports and
- * deletes them. The plugin itself stores only the last choices of an author.
+ * Privacy information. Highlights and notes are part of the question attempt. The activity that owns the attempt exports the
+ * beginning of the notes and deletes everything; the quiz rule of this suite exports notes and highlights in full. The
+ * plugin itself stores only the last choices of an author.
  *
  * @package    qtype_exhibit
  * @copyright  2026 Fliega {@link http://fliega.com}

@@ -239,6 +239,10 @@ class Exhibit {
             if (!seconds || this.config.readonly) {
                 return;
             }
+            if (panel.dataset.quiet) {
+                setTimeout(() => this.fetch(key), seconds * 1000);
+                return;
+            }
             const box = panel.querySelector('[data-region="countdown"]');
             this.timers[key] = setInterval(() => {
                 const rest = Math.max(0, Math.ceil(seconds - (Date.now() - began) / 1000));

@@ -88,7 +88,7 @@
         <div class="qexh-scroll" data-region="scroll" tabindex="0" role="region" aria-label="{{#str}}material, qtype_exhibit{{/str}}">
             {{#tabs}}
             <div class="qexh-panel" role="tabpanel" id="{{id}}-p-{{key}}" aria-labelledby="{{id}}-t-{{key}}"
-                data-panel="{{key}}"{{^active}} hidden{{/active}}{{#locked}} data-locked="1" data-wait="{{wait}}"{{/locked}}>
+                data-panel="{{key}}"{{^active}} hidden{{/active}}{{#locked}} data-locked="1" data-wait="{{wait}}"{{#quiet}} data-quiet="1"{{/quiet}}{{/locked}}>
                 {{#locked}}
                 <div class="qexh-locked" data-region="locked">
                     <i class="fa fa-lock" aria-hidden="true"></i>

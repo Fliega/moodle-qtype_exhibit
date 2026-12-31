@@ -87,6 +87,9 @@ class restore_qtype_exhibit_plugin extends restore_qtype_plugin {
         }
         $tab = tabs::clean($data, max(0, (int) ($data['sortorder'] ?? 0)));
         $tab->questionid = $questionid;
+        while ($DB->record_exists('qtype_exhibit_tabs', ['questionid' => $questionid, 'tabkey' => $tab->tabkey])) {
+            $tab->tabkey = tabs::new_key();
+        }
         $newid = $DB->insert_record('qtype_exhibit_tabs', $tab);
         $this->set_mapping('qtype_exhibit_tabs', $data['id'], $newid);
     }

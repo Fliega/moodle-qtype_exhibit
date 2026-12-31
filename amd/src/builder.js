@@ -519,7 +519,7 @@ class Builder {
      */
     lock(changed = '') {
         const tab = this.tabs[this.current];
-        const {unlock, unlockvalue, unlockunit, hint, hintbox, openicon} = this.parts;
+        const {unlock, unlockvalue, unlockunit, hint, hintbox, openicon, answernote} = this.parts;
         if (changed === 'unlock') {
             tab.unlocktype = unlock.value;
             tab.unlockvalue = {immediate: 0, timer: 600, answered: 1}[unlock.value];
@@ -535,6 +535,7 @@ class Builder {
         // A hidden number that breaks its limits would stop the form without any message.
         unlockvalue.disabled = !late;
         hintbox.hidden = !late;
+        answernote.hidden = tab.unlocktype !== 'answered';
         hint.checked = Boolean(Number(tab.unlockhint));
         openicon.className = `fa ${late ? 'fa-lock' : 'fa-lock-open'}`;
         unlockunit.textContent = late ? this.texts[timer ? 'minutes' : 'questionsafter'] : '';

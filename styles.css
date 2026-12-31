@@ -861,3 +861,10 @@
         overflow: visible;
     }
 }
+
+.qexh-open-note {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--bs-secondary-color, inherit);
+    font-size: 0.875rem;
+}

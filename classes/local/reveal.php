@@ -28,6 +28,9 @@ use stdClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class reveal {
+    /** @var int Seconds between two questions of the browser whether a tab without a hint is open */
+    private const POLL = 30;
+
     /**
      * State of one tab.
      *
@@ -36,6 +39,22 @@ class reveal {
      * @return array{open: bool, wait: int, number: int} Seconds to wait, number of the question to answer
      */
     public static function state(stdClass $tab, question_attempt $qa): array {
+        $state = self::exact_state($tab, $qa);
+        // An author who hides the reason does not want the countdown to give it away. The page asks again now and then.
+        if (!$state['open'] && !$tab->unlockhint) {
+            return ['open' => false, 'wait' => $state['wait'] ? self::POLL : 0, 'number' => 0];
+        }
+        return $state;
+    }
+
+    /**
+     * State of one tab with the real waiting time.
+     *
+     * @param stdClass $tab
+     * @param question_attempt $qa
+     * @return array
+     */
+    private static function exact_state(stdClass $tab, question_attempt $qa): array {
         $open = ['open' => true, 'wait' => 0, 'number' => 0];
         if ($tab->unlocktype === 'immediate' || $qa->get_state()->is_finished()) {
             return $open;
@@ -50,17 +69,48 @@ class reveal {
     }
 
     /**
-     * Whether the exhibit itself is open at this moment. The quiz rule can close the page it is on.
+     * Whether the exhibit itself is open at this moment. The quiz can forbid going back or ahead, and the quiz rule can close
+     * the page it is on.
      *
      * @param question_attempt $qa
      * @return bool
      */
     public static function readable(question_attempt $qa): bool {
+        if (!self::in_sequence((int) $qa->get_usage_id(), (int) $qa->get_slot())) {
+            return false;
+        }
         if (!class_exists('\quizaccess_case\local\guard')) {
             return true;
         }
         $now = \core\di::get(\core\clock::class)->time();
         return \quizaccess_case\local\guard::readable((int) $qa->get_usage_id(), (int) $qa->get_slot(), $now);
+    }
+
+    /**
+     * Whether a quiz with a fixed order of pages is on the page with the exhibit, or on one that still shows it.
+     *
+     * @param int $usageid
+     * @param int $slot
+     * @return bool
+     */
+    private static function in_sequence(int $usageid, int $slot): bool {
+        global $CFG, $DB;
+        $attempt = $DB->get_record_sql(
+            "SELECT qa.id, qa.currentpage
+               FROM {quiz_attempts} qa
+               JOIN {quiz} q ON q.id = qa.quiz
+              WHERE qa.uniqueid = :usage AND q.navmethod = 'sequential' AND qa.state IN ('notstarted', 'inprogress', 'overdue')",
+            ['usage' => $usageid]
+        );
+        if (!$attempt) {
+            return true;
+        }
+        require_once($CFG->dirroot . '/mod/quiz/locallib.php');
+        $quizattempt = \mod_quiz\quiz_attempt::create((int) $attempt->id);
+        $page = (int) $attempt->currentpage;
+        return (int) $quizattempt->get_question_page($slot) === $page ||
+            (class_exists('\quizaccess_case\local\workspace') &&
+                \quizaccess_case\local\workspace::kept($quizattempt, $page) === $slot);
     }
 
     /**
@@ -107,6 +157,14 @@ class reveal {
             'question_attempt_steps',
             "questionattemptid = :id AND sequencenumber > 0 AND state $insql",
             ['id' => $id] + $inparams
+        );
+        // An attempt that builds on the last one starts with the old answers. Saving them unchanged makes no new step.
+        $answered = $answered || $DB->record_exists_sql(
+            "SELECT 1
+               FROM {question_attempt_steps} s
+               JOIN {question_attempt_step_data} d ON d.attemptstepid = s.id
+              WHERE s.questionattemptid = :id AND s.sequencenumber = 0 AND " . $DB->sql_like('d.name', ':own', true, true, true),
+            ['id' => $id, 'own' => $DB->sql_like_escape('_') . '%']
         );
         return ['answered' => $answered, 'number' => (int) $number];
     }
