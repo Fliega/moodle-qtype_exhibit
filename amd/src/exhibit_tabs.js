@@ -33,7 +33,7 @@ import Templates from 'core/templates';
 import {open as openCalculator} from 'qtype_exhibit/calculator';
 import {track} from 'qtype_exhibit/dwell';
 import {fence, protect} from 'qtype_exhibit/guard';
-import Highlighter, {paint, units} from 'qtype_exhibit/highlighter';
+import {Highlighter, paint, units} from 'qtype_exhibit/highlighter';
 import {open as openMedia} from 'qtype_exhibit/media_viewer';
 import {open as openPdf} from 'qtype_exhibit/pdf_viewer';
 import {make} from 'qtype_exhibit/util';

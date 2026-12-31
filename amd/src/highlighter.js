@@ -167,7 +167,7 @@ export const paint = (region, list, name = 'qexh-mark') => {
 };
 
 /** Marks of one learner in one exhibit. */
-export default class Highlighter {
+export class Highlighter {
     /**
      * Prepares the marks.
      *

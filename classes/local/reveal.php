@@ -50,6 +50,20 @@ class reveal {
     }
 
     /**
+     * Whether the exhibit itself is open at this moment. The quiz rule can close the page it is on.
+     *
+     * @param question_attempt $qa
+     * @return bool
+     */
+    public static function readable(question_attempt $qa): bool {
+        if (!class_exists('\quizaccess_case\local\guard')) {
+            return true;
+        }
+        $now = \core\di::get(\core\clock::class)->time();
+        return \quizaccess_case\local\guard::readable((int) $qa->get_usage_id(), (int) $qa->get_slot(), $now);
+    }
+
+    /**
      * When the learner first saw the exhibit.
      *
      * @param question_attempt $qa
@@ -60,7 +74,13 @@ class reveal {
         if (class_exists('\quizaccess_case\local\progress')) {
             $time = \quizaccess_case\local\progress::first_shown((int) $qa->get_usage_id(), (int) $qa->get_slot());
         }
-        return $time ?? (int) $qa->get_step(0)->get_timecreated();
+        if ($time === null) {
+            // Newer versions of Moodle store -1 until the question is shown for the first time. The waiting time of an
+            // exhibit that nobody has seen starts now. Otherwise its tabs would be open to everybody who asks early.
+            $created = (int) $qa->get_step(0)->get_timecreated();
+            $time = $created > 0 ? $created : \core\di::get(\core\clock::class)->time();
+        }
+        return $time;
     }
 
     /**

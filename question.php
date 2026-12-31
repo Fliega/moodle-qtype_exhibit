@@ -311,7 +311,7 @@ class qtype_exhibit_question extends question_definition implements question_aut
         if ($component !== 'qtype_exhibit' || $filearea !== 'files') {
             return parent::check_file_access($qa, $options, $component, $filearea, $args, $forcedownload);
         }
-        if ((int) array_shift($args) !== (int) $this->id) {
+        if ((int) array_shift($args) !== (int) $this->id || !reveal::readable($qa)) {
             return false;
         }
         $name = implode('/', $args);

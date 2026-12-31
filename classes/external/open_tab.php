@@ -73,6 +73,9 @@ class open_tab extends external_api {
         if (!$tab) {
             throw new moodle_exception('error_notab', 'qtype_exhibit');
         }
+        if (!reveal::readable($qa)) {
+            throw new moodle_exception('error_noattempt', 'qtype_exhibit');
+        }
         $state = reveal::state($tab, $qa);
         if (!$state['open']) {
             return ['open' => false, 'wait' => $state['wait'], 'html' => '', 'js' => ''];

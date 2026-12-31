@@ -28,18 +28,18 @@ class fragment {
     /**
      * Renders a piece.
      *
-     * The order is that of core_get_fragment: the output has to be started before the requirements of the page are
-     * replaced, else the scripts of the whole page would be collected, or none.
+     * As in core_get_fragment, the theme has to be ready before the requirements of the page are replaced, else the scripts
+     * of the whole page would be collected, or none.
      *
      * @param callable $render Returns HTML
      * @return string[] HTML and scripts
      */
     public static function collect(callable $render): array {
-        global $OUTPUT, $PAGE;
+        global $PAGE;
         if (!$PAGE->has_set_url()) {
             $PAGE->set_url('/');
         }
-        $OUTPUT->header();
+        $PAGE->initialise_theme_and_output();
         $PAGE->start_collecting_javascript_requirements();
         $html = $render();
         return ['html' => $html, 'js' => $PAGE->requires->get_end_code()];
