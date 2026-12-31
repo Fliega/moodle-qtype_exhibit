@@ -59,6 +59,7 @@
 }
 
 .qexh-tab {
+    position: relative;
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -867,4 +868,17 @@
     margin: 0;
     color: var(--bs-secondary-color, inherit);
     font-size: 0.875rem;
+}
+
+/* Text for screen readers. Moodle 4.5 does not have the class of later versions. */
+.qexh-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }

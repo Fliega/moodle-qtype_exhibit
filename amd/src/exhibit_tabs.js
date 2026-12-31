@@ -27,6 +27,7 @@
 import Ajax from 'core/ajax';
 import {processCollectedJavascript} from 'core/fragment';
 import Pending from 'core/pending';
+import {prefetchStrings} from 'core/prefetch';
 import {subscribe} from 'core/pubsub';
 import {getString, getStrings} from 'core/str';
 import Templates from 'core/templates';
@@ -559,6 +560,9 @@ const drag = (box) => {
  * @param {Object} config
  */
 export const init = (id, config) => {
+    // These texts are needed when the connection is gone, too.
+    prefetchStrings('qtype_exhibit', ['openfailed', 'tryagain', 'tabopen', 'addedtonotes', 'copyoff', 'novoice', 'pageof',
+        'pdffailed', 'calcwrong', 'calcequals', 'calcclear', 'degrees', 'radians']);
     const root = document.getElementById(id);
     if (root && !root.dataset.ready) {
         const exhibit = new Exhibit(root, config);

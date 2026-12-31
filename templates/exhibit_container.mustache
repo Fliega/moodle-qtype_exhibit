@@ -52,7 +52,7 @@
                 {{^active}}tabindex="-1"{{/active}} data-tab="{{key}}">
                 <i class="fa {{#locked}}fa-lock{{/locked}}{{^locked}}{{icon}}{{/locked}}" data-icon="{{icon}}" aria-hidden="true"></i>
                 <span class="qexh-tab-title">{{title}}</span>
-                {{#locked}}<span class="visually-hidden" data-region="chip">{{locktext}}</span>{{/locked}}
+                {{#locked}}<span class="qexh-sr" data-region="chip">{{locktext}}</span>{{/locked}}
             </button>
             {{/tabs}}
         </div>
@@ -122,5 +122,5 @@
         </div>
     </div>
     {{/ranges}}
-    <div class="visually-hidden" role="status" data-region="status"></div>
+    <div class="qexh-sr" role="status" data-region="status"></div>
 </div>
