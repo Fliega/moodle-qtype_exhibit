@@ -75,3 +75,20 @@ Feature: Build an exhibit
     When I am on the "Case A & B" "core_question > edit" page logged in as teacher1
     And I should see "Labs"
     Then the "[data-region=qexh-builder]" "css_element" should meet accessibility standards
+
+  @javascript
+  Scenario: A title with a comparison sign reaches the learner as it was typed
+    Given the following "questions" exist:
+      | questioncategory | qtype     | name       | template |
+      | Cases            | exhibit   | Case A & B | case     |
+      | Cases            | truefalse | Fluids     | true     |
+    And quiz "Case exam" contains the following questions:
+      | question   | page | maxmark |
+      | Case A & B | 1    | 0       |
+      | Fluids     | 1    | 1       |
+    And I am on the "Case A & B" "core_question > edit" page logged in as teacher1
+    When I set the field "Name of the tab" to "Na<135 & p<0.05"
+    And I press "id_submitbutton"
+    And I am on the "Case exam" "quiz activity" page logged in as student1
+    And I press "Attempt quiz"
+    Then I should see "Na<135 & p<0.05" in the "[role=tablist]" "css_element"

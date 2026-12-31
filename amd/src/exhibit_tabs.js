@@ -37,7 +37,7 @@ import {fence, protect} from 'qtype_exhibit/guard';
 import {Highlighter, paint, units} from 'qtype_exhibit/highlighter';
 import {open as openMedia} from 'qtype_exhibit/media_viewer';
 import {open as openPdf} from 'qtype_exhibit/pdf_viewer';
-import {make} from 'qtype_exhibit/util';
+import {isLoggedOut, make} from 'qtype_exhibit/util';
 
 /**
  * Prepares files and pictures of content that has just been shown.
@@ -264,18 +264,26 @@ class Exhibit {
      */
     async fetch(key) {
         const panel = this.panel(key);
+        if (!panel.dataset.locked || panel.dataset.busy) {
+            return;
+        }
+        // A second click on "Try again" must not open the tab twice.
+        panel.dataset.busy = '1';
         const pending = new Pending('qtype_exhibit/open_tab');
         const box = panel.querySelector('[data-region="countdown"]');
         try {
             if (!this.config.offline) {
+                // With the fourth value Moodle does not leave the page for the login when the session has ended. The answers on
+                // this page would be lost.
                 const [request] = Ajax.call([{
                     methodname: 'qtype_exhibit_open_tab',
                     args: {usageid: this.config.usage, slot: this.config.slot, tabkey: key},
-                }], true, true, false, 20000);
+                }], true, true, true, 20000);
                 const answer = await Promise.resolve(request);
                 if (!answer.open) {
+                    box.hidden = true;
+                    panel.querySelector('[data-action="retry"]')?.remove();
                     setTimeout(() => this.fetch(key), clampWait(answer.wait));
-                    pending.resolve();
                     return;
                 }
                 const content = panel.querySelector('[data-region="content"]');
@@ -284,15 +292,17 @@ class Exhibit {
             await this.reveal(key);
         } catch (error) {
             box.hidden = false;
-            box.textContent = await getString('openfailed', 'qtype_exhibit');
+            box.textContent = await getString(isLoggedOut(error) ? 'sessionended' : 'openfailed', 'qtype_exhibit');
             if (!panel.querySelector('[data-action="retry"]')) {
                 const again = make('button', 'btn btn-primary', await getString('tryagain', 'qtype_exhibit'));
                 again.type = 'button';
                 again.dataset.action = 'retry';
                 box.after(again);
             }
+        } finally {
+            delete panel.dataset.busy;
+            pending.resolve();
         }
-        pending.resolve();
     }
 
     /**
@@ -369,8 +379,13 @@ class Exhibit {
             return;
         }
         const before = this.notestext.value.replace(/\s+$/, '');
+        const after = `${before}${before ? '\n' : ''}"${text}"\n`;
         this.toggleNotes(true, false);
-        this.save('scratchpad', `${before}${before ? '\n' : ''}"${text}"\n`.slice(0, this.notestext.maxLength));
+        if (after.length > this.notestext.maxLength) {
+            this.say(await getString('notesfull', 'qtype_exhibit'), true);
+            return;
+        }
+        this.save('scratchpad', after);
         this.notestext.scrollTop = this.notestext.scrollHeight;
         this.say(await getString('addedtonotes', 'qtype_exhibit'), true);
     }
@@ -409,7 +424,7 @@ class Exhibit {
             }
         }
         box.hidden = !(visible ?? box.hidden);
-        (box.hidden ? control : box.querySelector('input, button')).focus();
+        (box.hidden ? control : box.querySelector('input') || box.querySelector('button')).focus();
     }
 
     /**
@@ -561,8 +576,8 @@ const drag = (box) => {
  */
 export const init = (id, config) => {
     // These texts are needed when the connection is gone, too.
-    prefetchStrings('qtype_exhibit', ['openfailed', 'tryagain', 'tabopen', 'addedtonotes', 'copyoff', 'novoice', 'pageof',
-        'pdffailed', 'calcwrong', 'calcequals', 'calcclear', 'degrees', 'radians']);
+    prefetchStrings('qtype_exhibit', ['openfailed', 'sessionended', 'tryagain', 'tabopen', 'addedtonotes', 'notesfull', 'copyoff',
+        'novoice', 'pageof', 'pdffailed', 'calcwrong', 'calcequals', 'calcclear', 'degrees', 'radians']);
     const root = document.getElementById(id);
     if (root && !root.dataset.ready) {
         const exhibit = new Exhibit(root, config);

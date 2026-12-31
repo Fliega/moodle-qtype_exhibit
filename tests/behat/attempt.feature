@@ -84,3 +84,40 @@ Feature: Read an exhibit in a quiz
     When I press "Attempt quiz"
     And I click on "//*[@role='tab'][contains(., 'Labs')]" "xpath_element"
     Then the ".qexh" "css_element" should meet accessibility standards
+
+  @javascript
+  Scenario: A learner marks a passage, goes on, comes back, and sees the mark in the review
+    Given I am on the "Case exam" "quiz activity" page logged in as student1
+    And I press "Attempt quiz"
+    When I select the passage "years old" in the exhibit
+    And I click on "Highlight" "button"
+    And I click on "Mark yellow" "button"
+    And I press "Next page"
+    And I press "Previous page"
+    Then "//mark[.='years old']" "xpath_element" should be visible
+    When I select the passage "years old" in the exhibit
+    And I click on "Highlight" "button"
+    And I click on "Remove mark" "button"
+    And I select the passage "0.05" in the exhibit
+    And I click on "Highlight" "button"
+    And I click on "Mark green" "button"
+    And I press "Next page"
+    And I press "Finish attempt ..."
+    And I press "Submit all and finish"
+    And I click on "Submit all and finish" "button" in the "Submit all your answers and finish?" "dialogue"
+    Then "//mark[.='0.05']" "xpath_element" should be visible
+    And "//mark[.='years old']" "xpath_element" should not exist
+
+  @javascript
+  Scenario: A learner whose login has ended keeps the page with the answers
+    Given I am on the "Case exam" "quiz activity" page logged in as student1
+    And I press "Attempt quiz"
+    And I click on "//*[@role='tab'][contains(., 'Labs')]" "xpath_element"
+    And I should see "Opens later"
+    And I click on "Notes" "button"
+    And I set the field "My notes" to "Written before the break"
+    And the login of "student1" has ended
+    When I wait "62" seconds
+    Then I should see "You are logged out."
+    And the field "My notes" matches value "Written before the break"
+    And I should see "Restrict fluids?"

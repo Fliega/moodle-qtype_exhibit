@@ -66,21 +66,22 @@ characters of notes. Reading aloud uses the voice of the device, and some browse
 ## Quality
 
 <details>
-<summary>46 unit tests, and a trial course with 60 learners. Not tried on real phones or on Safari.</summary>
+<summary>74 unit tests, and a trial course with 60 learners. Not tried on real phones or on Safari.</summary>
 
 <br>
 
-| What | How much (version 1.0.1) |
+| What | How much (version 1.0.2; the rows marked * were measured with 1.0.1) |
 |---|---|
-| Unit tests | 46 tests with 212 checks: Moodle 4.5, 5.0 and 5.3 with PostgreSQL, 4.5 with MariaDB, 5.3 with MySQL 8.4 |
-| Browser tests | 8 scenarios with 119 steps, on 4.5 in Chrome and on 5.3 in Firefox |
+| Unit tests | 74 tests with 286 checks: Moodle 4.5 and 5.3, each with PostgreSQL and MariaDB |
+| Browser tests | 11 scenarios with 177 steps in Chrome, on 4.5 and 5.3 |
+| JavaScript tests | 145 tests, also with a server that refuses, hangs or has ended the login |
 | Accessibility | automatic WCAG 2.2 AA checks of the exhibit and the editor |
-| Trial course | 60 learners, 55 finished attempts, every standard question type, together with Case Study Workspace |
-| Closed tabs | looked for in page source, web service and file addresses |
-| Other plugins | STACK with JSXGraph, LTI, Sketch and Multistage next to an exhibit on 5.3 |
-| Failures | server refusing, silent or answering 503; a late tab without a connection |
+| Trial course * | 60 learners, 55 finished attempts, every standard question type, together with Case Study Workspace |
+| Closed tabs * | looked for in page source, web service and file addresses |
+| Other plugins * | STACK with JSXGraph, LTI, Sketch and Multistage next to an exhibit on 5.3 |
+| Failures * | server refusing, silent or answering 503; a late tab without a connection |
 
-Not tested: real phones and tablets, a screen reader used by a person, Safari. Try it on your own site; the
+Not tested: this version in Firefox (1.0.1 was), real phones and tablets, a screen reader used by a person, Safari. Try it on your own site; the
 [test plan](docs/TEST_PLAN.md) has the cases and the data.
 
 </details>

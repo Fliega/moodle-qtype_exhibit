@@ -27,6 +27,7 @@ use qtype_exhibit\local\annotations;
 use qtype_exhibit\local\config;
 use qtype_exhibit\local\grid;
 use qtype_exhibit\local\reveal;
+use qtype_exhibit\local\tabs;
 use qtype_exhibit\output\tab_content;
 use qtype_exhibit\output\watermark;
 
@@ -101,7 +102,7 @@ class qtype_exhibit_renderer extends qtype_renderer {
             $tabs[$key] = [
                 'id' => $id,
                 'key' => $key,
-                'title' => format_string($tab->title, true, ['context' => $question->contextid, 'escape' => false]),
+                'title' => tabs::title($tab, context::instance_by_id($question->contextid)),
                 'icon' => tab_content::icon($tab->contenttype),
                 'locked' => !$state['open'],
                 'wait' => $state['wait'],

@@ -16,6 +16,7 @@
 
 namespace qtype_exhibit\local;
 
+use context;
 use core_text;
 use stdClass;
 
@@ -52,7 +53,7 @@ class tabs {
         $tab = new stdClass();
         $tab->tabkey = preg_match('/^[a-z0-9]{4,12}$/', $text('tabkey')) ? $text('tabkey') : self::new_key();
         $tab->sortorder = $order;
-        $tab->title = core_text::substr(trim(clean_param($text('title'), PARAM_NOTAGS)), 0, 255);
+        $tab->title = self::clean_title($text('title'));
         if ($tab->title === '') {
             $tab->title = get_string('tabnumber', 'qtype_exhibit', $order + 1);
         }
@@ -67,6 +68,30 @@ class tabs {
         $tab->unlockvalue = min($limit, max($limit ? 1 : 0, (int) $text('unlockvalue')));
         $tab->unlockhint = (int) (!isset($data['unlockhint']) || !empty($data['unlockhint']));
         return $tab;
+    }
+
+    /**
+     * Takes tags out of a title. A sign as in "p<0.05" is no tag and stays.
+     *
+     * @param string $title
+     * @return string
+     */
+    private static function clean_title(string $title): string {
+        $plain = preg_replace('~<!--.*?-->|</?[a-z][^<>]*>~is', '', fix_utf8($title));
+        return trim(core_text::substr(trim(preg_replace('/\s+/u', ' ', $plain)), 0, 255));
+    }
+
+    /**
+     * Title as plain text for the page. Filters are applied, for example for texts in several languages.
+     *
+     * @param stdClass $tab
+     * @param context|null $context
+     * @return string Not escaped
+     */
+    public static function title(stdClass $tab, ?context $context = null): string {
+        // Without the first step, Moodle takes the rest of "Na<135" for a tag and cuts it off.
+        $text = format_string(s($tab->title), true, ['escape' => false] + ($context ? ['context' => $context] : []));
+        return html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
     /**

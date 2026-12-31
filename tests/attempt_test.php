@@ -337,4 +337,249 @@ final class attempt_test extends advanced_testcase {
             $this->assertTrue($question->is_same_response([], [$name => str_repeat('x', $size)]), $name);
         }
     }
+
+    /**
+     * Two pictures, the second one in a tab that opens after a minute.
+     *
+     * @return array Settings of the exhibit
+     */
+    private static function pictures(): array {
+        return ['tabsdata' => json_encode([
+            ['tabkey' => 'open1', 'title' => 'Na<135 & p<0.05', 'contenttype' => 'media', 'files' => ['open.png']],
+            ['tabkey' => 'late1', 'title' => 'Late', 'contenttype' => 'media', 'files' => ['late.png'], 'unlocktype' => 'timer',
+                'unlockvalue' => 60],
+        ])];
+    }
+
+    /**
+     * Asks the quiz for a file, in the same way as the file address does.
+     *
+     * @param quiz_attempt $attempt
+     * @param string $name
+     * @param bool $review
+     * @return bool
+     */
+    private function may_load(quiz_attempt $attempt, string $name, bool $review = false): bool {
+        $attempt = quiz_attempt::create($attempt->get_attemptid());
+        $question = $attempt->get_question_attempt(1)->get_question();
+        $args = [$question->id, $name];
+        return (bool) $attempt->check_file_access(1, $review, $question->contextid, 'qtype_exhibit', 'files', $args, false);
+    }
+
+    /**
+     * A sign in a title does not cut the rest of it off, neither in the tab nor in the text for a picture or a table.
+     */
+    public function test_sign_in_title(): void {
+        $html = $this->html($this->start(self::pictures()));
+        $this->assertStringContainsString('<span class="qexh-tab-title">Na&lt;135 &amp; p&lt;0.05</span>', $html);
+        $this->assertStringContainsString('alt="Na&lt;135 &amp; p&lt;0.05"', $html);
+        // The address of the late picture is as secret as the picture.
+        $this->assertStringContainsString('open.png', $html);
+        $this->assertStringNotContainsString('late.png', $html);
+    }
+
+    /**
+     * After the attempt the review options decide about the files, also about those of tabs that never opened.
+     */
+    public function test_files_after_the_attempt(): void {
+        global $DB;
+        $attempt = $this->start(self::pictures());
+        $this->submit($attempt);
+        $this->assertTrue($this->may_load($attempt, 'open.png', true));
+        $this->assertTrue($this->may_load($attempt, 'late.png', true));
+        foreach (['reviewattempt' => 0, 'reviewcorrectness' => 0, 'reviewmarks' => 0] as $field => $value) {
+            $DB->set_field('quiz', $field, $value, ['id' => $this->quiz->id]);
+        }
+        $this->assertFalse($this->may_load($attempt, 'open.png', true));
+        $other = $this->getDataGenerator()->create_and_enrol(get_course($this->quiz->course), 'student');
+        $this->setUser($other);
+        $this->assertFalse($this->may_load($attempt, 'open.png', true));
+    }
+
+    /**
+     * A file address belongs to one attempt: others get nothing from it, and it opens no exhibit of another quiz.
+     */
+    public function test_file_address_of_somebody_else(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/mod/quiz/lib.php');
+        $elsewhere = $this->start(self::pictures());
+        $foreign = $elsewhere->get_question_attempt(1)->get_question();
+        $owner = $this->student;
+        $attempt = $this->start(self::pictures());
+        $question = $attempt->get_question_attempt(1)->get_question();
+        $this->assertNotEquals($foreign->id, $question->id);
+        $this->assertTrue($this->may_load($attempt, 'open.png'));
+        $args = [$foreign->id, 'open.png'];
+        $this->assertFalse($attempt->check_file_access(1, false, $foreign->contextid, 'qtype_exhibit', 'files', $args, false));
+        $course = get_course($this->quiz->course);
+        $context = context_module::instance($this->quiz->cmid);
+        $classmate = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        foreach (['classmate' => $classmate, 'learner of another course' => $owner, 'nobody' => null] as $who => $user) {
+            $this->setUser($user);
+            try {
+                quiz_question_pluginfile(
+                    $course,
+                    $context,
+                    'qtype_exhibit',
+                    'files',
+                    $attempt->get_uniqueid(),
+                    1,
+                    [$question->id, 'open.png'],
+                    false
+                );
+                $this->fail("The file was sent to: $who");
+            } catch (\moodle_exception $exception) {
+                $this->assertNotEmpty($exception->errorcode);
+            }
+        }
+    }
+
+    /**
+     * A teacher can look at a running attempt. The order of pages is a rule for the learner, so pictures do not go missing.
+     */
+    public function test_teacher_looks_at_a_running_attempt(): void {
+        global $DB;
+        $attempt = $this->start(self::pictures());
+        $DB->set_field('quiz', 'navmethod', 'sequential', ['id' => $this->quiz->id]);
+        $DB->set_field('quiz_attempts', 'currentpage', 1, ['id' => $attempt->get_attemptid()]);
+        $this->assertFalse($this->may_load($attempt, 'open.png'), 'The learner has left the page.');
+        $teacher = $this->getDataGenerator()->create_and_enrol(get_course($this->quiz->course), 'teacher');
+        $this->setUser($teacher);
+        $this->clock->set_to(time());
+        $this->assertTrue($this->may_load($attempt, 'open.png', true));
+        $this->assertFalse($this->may_load($attempt, 'late.png', true), 'Closed for the learner, so closed in this view.');
+    }
+
+    /**
+     * People who may see the attempt, but not take part in it, get nothing from the web service.
+     *
+     * @dataProvider outsider_provider
+     * @param string|null $role
+     */
+    public function test_open_tab_is_for_the_owner(?string $role): void {
+        $attempt = $this->start();
+        $user = $this->getDataGenerator()->create_user();
+        if ($role) {
+            $this->getDataGenerator()->enrol_user($user->id, $this->quiz->course, $role);
+        }
+        $this->setUser($role === null ? null : $user);
+        $this->expectException(moodle_exception::class);
+        open_tab::execute((int) $attempt->get_uniqueid(), 1, 'chart');
+    }
+
+    /**
+     * Roles without an attempt of their own.
+     *
+     * @return array
+     */
+    public static function outsider_provider(): array {
+        return [
+            'nobody' => [null],
+            'person without a role in the course' => [''],
+            'other learner' => ['student'],
+            'non-editing teacher' => ['teacher'],
+            'teacher' => ['editingteacher'],
+        ];
+    }
+
+    /**
+     * Somebody who is taken out of the course during the attempt gets no further tabs.
+     */
+    public function test_open_tab_after_unenrolment(): void {
+        global $DB;
+        $attempt = $this->start();
+        $usage = (int) $attempt->get_uniqueid();
+        $this->assertTrue(open_tab::execute($usage, 1, 'chart')['open']);
+        $DB->set_field('user_enrolments', 'status', ENROL_USER_SUSPENDED, ['userid' => $this->student->id]);
+        $this->setUser($this->student);
+        $this->expectException(moodle_exception::class);
+        open_tab::execute($usage, 1, 'chart');
+    }
+
+    /**
+     * Numbers that fit nothing are refused without a word about tables or fields.
+     */
+    public function test_open_tab_with_foreign_numbers(): void {
+        $this->preventResetByRollback();
+        $attempt = $this->start();
+        $usage = (int) $attempt->get_uniqueid();
+        foreach ([[$usage, 99, 'chart'], [$usage + 1000, 1, 'chart'], [$usage, 1, 'nothere'], [0, 0, '']] as $numbers) {
+            $_POST['sesskey'] = sesskey();
+            $answer = \core_external\external_api::call_external_function('qtype_exhibit_open_tab', [
+                'usageid' => $numbers[0],
+                'slot' => $numbers[1],
+                'tabkey' => $numbers[2],
+            ], true);
+            $this->assertTrue($answer['error'], implode(',', $numbers));
+            $message = $answer['exception']->message;
+            $this->assertDoesNotMatchRegularExpression('/quiz_attempts|question_|Exception|coding error/i', $message);
+        }
+    }
+
+    /**
+     * Notes and marks that were only saved by autosave are there after a reload.
+     */
+    public function test_autosaved_notes_come_back(): void {
+        $attempt = $this->start();
+        $marks = '[{"t":"chart","p":0,"s":4,"e":11,"k":"g"}]';
+        $data = ['seen' => 1, 'scratchpad' => 'First thought', 'highlights' => '[]'];
+        $attempt->process_submitted_actions(time(), false, [1 => $data]);
+        $attempt = quiz_attempt::create($attempt->get_attemptid());
+        $usage = $attempt->get_question_usage();
+        $usage->process_all_autosaves(time(), $usage->prepare_simulated_post_data([
+            1 => ['seen' => 1, 'scratchpad' => 'Second thought: K>5', 'highlights' => $marks],
+        ]));
+        \question_engine::save_questions_usage_by_activity($usage);
+        $html = $this->html($attempt);
+        $this->assertStringContainsString('Second thought: K&gt;5', $html);
+        $this->assertStringNotContainsString('First thought', $html);
+        $this->assertStringContainsString(s($marks), $html);
+    }
+
+    /**
+     * An old page in a second window cannot overwrite the notes of the newer one.
+     */
+    public function test_two_windows(): void {
+        $attempt = $this->start();
+        $old = $attempt->get_question_usage()->prepare_simulated_post_data([1 => ['seen' => 1, 'scratchpad' => 'Old window']]);
+        $attempt->process_submitted_actions(time(), false, [1 => ['seen' => 1, 'scratchpad' => 'New window']]);
+        $attempt = quiz_attempt::create($attempt->get_attemptid());
+        try {
+            $attempt->get_question_usage()->process_all_actions(time(), $old);
+            $this->fail('Moodle has to refuse the old page.');
+        } catch (\question_out_of_sequence_exception $exception) {
+            $notes = quiz_attempt::create($attempt->get_attemptid())->get_question_attempt(1)->get_last_qt_var('scratchpad');
+            $this->assertSame('New window', $notes);
+        }
+    }
+
+    /**
+     * Notes and marks go with the attempt when a person asks for their deletion.
+     */
+    public function test_deletion_of_personal_data(): void {
+        global $DB;
+        $attempt = $this->start();
+        $attempt->process_submitted_actions(time(), false, [1 => ['seen' => 1, 'scratchpad' => 'Private remark']]);
+        $like = $DB->sql_like('value', ':text');
+        $this->assertTrue($DB->record_exists_select('question_attempt_step_data', $like, ['text' => 'Private%']));
+        $context = context_module::instance($this->quiz->cmid);
+        \mod_quiz\privacy\provider::delete_data_for_user(
+            new \core_privacy\local\request\approved_contextlist($this->student, 'mod_quiz', [$context->id])
+        );
+        $this->assertFalse($DB->record_exists_select('question_attempt_step_data', $like, ['text' => 'Private%']));
+    }
+
+    /**
+     * The preview of the builder shows a title and a table with a sign, and keeps what the author typed.
+     */
+    public function test_preview_with_signs(): void {
+        $this->start();
+        $this->setAdminUser();
+        $context = context_module::instance($this->quiz->cmid);
+        $table = '[["Test","Result"],["CRP","<5"]]';
+        $tab = json_encode(['title' => 'K>5 & Na<135', 'contenttype' => 'datagrid', 'content' => $table]);
+        $html = preview_tab::execute($context->id, file_get_unused_draft_itemid(), $tab)['html'];
+        $this->assertStringContainsString('K&gt;5 &amp; Na&lt;135</caption>', $html);
+        $this->assertStringContainsString('<td>&lt;5</td>', $html);
+    }
 }

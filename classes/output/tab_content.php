@@ -125,7 +125,7 @@ class tab_content {
             $rows[] = ['cells' => $cells, 'anchor' => grid::anchor($row[0] ?? '')];
         }
         return $this->region($tab, 0, $this->output->render_from_template('qtype_exhibit/tab_grid', [
-            'title' => format_string($tab->title, true, ['escape' => false]),
+            'title' => tabs::title($tab),
             'head' => $grid['head'],
             'rows' => $rows,
         ]));
@@ -164,7 +164,7 @@ class tab_content {
                 'image' => $type === 'image',
                 'audio' => $type === 'audio',
                 'video' => $type === 'video',
-                'alt' => $alt !== '' ? $alt : format_string($tab->title, true, ['escape' => false]),
+                'alt' => $alt !== '' ? $alt : tabs::title($tab),
             ];
         }
         return $this->output->render_from_template('qtype_exhibit/tab_media', [
