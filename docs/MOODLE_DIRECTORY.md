@@ -10,7 +10,7 @@ Case study question type for Moodle quizzes: show a patient chart, contract, lab
 
 ## Description
 
-`Question type` `question/type/exhibit`
+`Question type [question/type/exhibit]`
 
 Case material for a quiz in tabs: a patient chart, a contract, a table, a PDF or a film. Your normal questions follow it. Exhibit is a Moodle question type without marks and one half of the Case Study suite; it works alone.
 
