@@ -1,80 +1,62 @@
-# Listing for the Moodle plugins directory
+# Listing for the Moodle Marketplace
 
 ## Name
 
-Exhibit
+Exhibit: case study question type
 
 ## Short summary
 
-Case study question type for Moodle quizzes: show patient charts, lab tables, PDF files, images and film in tabs, with highlighter, notes, calculator, timed reveals and watermark. Any question type can follow.
+Case study question type for Moodle quizzes: show a patient chart, contract, lab table, PDF, picture or film in tabs, with highlighter, notes, timed tabs and watermark. The questions of any type follow it. For Moodle 4.5 to 5.3.
 
 ## Description
 
-Exhibit is a question type for case studies and source-based exams in the Moodle quiz. It holds the material of a case in tabs, and the questions follow it. It has no marks of its own, so it works with multiple choice, essay, calculated, drag and drop, and every other question type.
+Question 4 of the exam says "see the table in question 1". The history of the patient, the laboratory values and the X-ray are all up there, in one long text. Moodle has a description for material that belongs to several questions, but that is one long text too, and everything in it is visible from the start.
 
-### What you can show
+Exhibit puts such material into tabs, and a tab can open later. It is a question type for the Moodle quiz without marks: it only shows things, and your normal questions come after it. Use multiple choice, essay, calculated, drag and drop, or whatever else you have.
 
-- Texts written in the Moodle editor, with formulas
-- Tables such as laboratory values or a balance sheet, with marks for high and low values
-- PDF files, shown inside of the page
-- Pictures with zoom, sound and film
+**The patient, in four tabs**
 
-### Making an exhibit takes a few clicks
+Choose the template "Patient case". It has tabs for chart, vital signs, laboratory and imaging. Type the history, paste the laboratory values from a spreadsheet, and mark the sodium of 121 as low. Drop the X-ray on the last tab.
 
-Choose a template (patient case, contract, data report, technical case) or drop your files on the page: each PDF file, picture or CSV file becomes a tab. A table copied from a spreadsheet can be pasted. You type straight into the exhibit and can look at it as a learner at any time.
+Set this last tab to open once question 2 is answered. So students first decide which examination they want, and then see the picture. Until then the picture stays on the server, and nobody finds it in the source of the page. The title of the tab is visible, though. Call it "Imaging", not "Fracture".
 
-### What learners can do
+One more thing about this: a saved answer opens the tab, and the student can still change it. If that must not happen, the second plugin described below can close the page.
 
-- Highlight in three colours and strike out text, also in PDF files with text
-- Take notes next to the material
-- Use a calculator, reference ranges and reading aloud, if you offer them
+**Not only for medicine**
 
-Highlights and notes are saved with the attempt, also by the autosave of the quiz.
+A law exam shows a contract as a PDF file. In accounting it is a balance sheet, in history two letters that contradict each other. For engineering, the load and the length can be different for each student. There are templates for contracts, data reports and technical cases as well.
 
-### For exams
+**Pens, notes and a calculator**
 
-- Tabs that open after some minutes, or once a question is answered. Until then their content stays on the server
-- Watermark with name, attempt, network address and time. It can be switched off for the site, a quiz or one exhibit
-- Copying can be limited to the notes
-- Different values for each learner
+They highlight in three colours, strike out what does not matter, and write notes. This works in texts, tables and PDF files, but not in pictures, and not in scanned pages. Everything is saved with the attempt. A calculator, a table of reference ranges and reading aloud are there if you allow them. Check the reference ranges against those of your own laboratory first.
 
-### Examples
+**Does the watermark stop photos?**
 
-- Nursing and medicine: chart, vital signs, laboratory and imaging, with results that appear after the first decision
-- Law: a contract of several pages with questions about its clauses
-- Engineering: drawing, materials and loads that differ for each learner
-- History and languages: several sources side by side
+No. It puts the name, the attempt, the network address and the time across the material, so you can see from whose screen a photo came. A student who knows browsers well can remove it. You can switch it off for one exhibit, a quiz or the whole site.
 
-### Suite
+**Side by side needs a second plugin**
 
-- Exhibit (qtype_exhibit): the material. This plugin.
-- Case Study Workspace (quizaccess_case): shows exhibits next to the questions, with time limits and locks for pages, evidence in the review, a reading report and QTI import. Optional, recommended. https://github.com/Fliega/moodle-quizaccess_case
+Exhibit works without any other plugin. The material then stands above the questions, and students scroll. If you want it beside them, also install the quiz rule quizaccess_case, Case Study Workspace. It adds time limits for single pages and shows afterwards what was read. It is optional but I recommend it for longer cases. Exhibit comes first, because the other one needs it.
 
-Without the second plugin, exhibits appear above the questions.
+**On your site**
 
-### Quick start
+Install the ZIP, open a quiz and add a new question of the type Exhibit. Put the questions of the case on the same page. An exhibit has up to 12 tabs. Whoever may write questions can make one. Under Site administration > Plugins > Question types > Exhibit there are three settings: watermark, late tabs and reference ranges.
 
-1. Install Exhibit, then Case Study Workspace.
-2. In a quiz, add a new question of the type Exhibit and choose a template.
-3. Add the questions of the case on the same page.
+I have tried it in a course with 60 students, in Chrome and Firefox. Safari, real phones and tablets, and a person using a screen reader are still missing.
 
-### Permissions
+**Where highlights and notes end up**
 
-Whoever may add questions can make exhibits. Two capabilities decide who gets a watermark and who may export what was marked.
+They are stored with the answers of the quiz attempt, together with reading times. Moodle exports and deletes them along with it. The plugin loads nothing from other servers; even the PDF viewer is included.
 
-### Privacy and GDPR
+## Pictures
 
-Highlights, notes and reading times are stored with the answers of the quiz attempt, and are exported and deleted with them through the Moodle Privacy API. The plugin loads nothing from other servers.
+The first picture is the header drawing of the README as a still PNG. The others are screenshots of a running Moodle, in this order:
 
-### Accessibility
-
-All functions can be used with the keyboard, except that selecting text for a highlight needs the text cursor of the browser (F7). The pages pass the automatic checks for WCAG 2.2 AA. An audit by a person has not been done yet.
-
-### Limits
-
-- A watermark deters from taking photos of the screen, it cannot prevent them.
-- Up to 12 tabs for each exhibit.
-- The titles of tabs that open later are visible.
+1. Exhibit, a Moodle question type. A case folder with the tabs patient chart, vital signs, laboratory and imaging. The low sodium value is highlighted, a note asks about a new tablet, and the imaging tab opens after question 2.
+2. A case in a Moodle quiz: the patient chart with tabs stays on the left while the questions are answered on the right.
+3. The start of a new exhibit: a patient case, a contract, a data report, a technical case or an empty one, or simply drop files here.
+4. The editor with a table of laboratory values. Each tab can be filled by typing or pasting, and a low value is marked.
+5. The same case on a phone, with two buttons to change between the exhibit and the questions.
 
 ## Tags
 
