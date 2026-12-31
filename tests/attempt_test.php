@@ -118,10 +118,10 @@ final class attempt_test extends advanced_testcase {
         $attempt = $this->start();
         $html = $this->html($attempt);
         $this->assertStringContainsString('years old', $html);
-        $this->assertStringNotContainsString('118', $html);
+        $this->assertDoesNotMatchRegularExpression('/\b118\b/', $html);
         $this->assertStringNotContainsString('Hyponatraemia', $html);
         $this->clock->bump(61);
-        $this->assertStringContainsString('118', $this->html($attempt));
+        $this->assertMatchesRegularExpression('/\b118\b/', $this->html($attempt));
         $attempt->process_submitted_actions(time(), false, [2 => ['answer' => 0]]);
         $this->assertStringContainsString('Hyponatraemia', $this->html($attempt));
     }

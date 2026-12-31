@@ -6,7 +6,7 @@ All changes that matter for users and developers. The format follows [Keep a Cha
 
 ### Changed
 
-- One unit test no longer depends on the random numbers of the page
+- Two unit tests no longer depend on the random numbers of the page
 
 ## 1.0.1
 
